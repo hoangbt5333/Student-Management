@@ -19,12 +19,6 @@ export class ModalComponent {
     this.close.emit();
   }
 
-  onBackdropClick(event: MouseEvent): void {
-    if (event.target === event.currentTarget) {
-      this.close.emit();
-    }
-  }
-
   onClose(): void {
     this.close.emit();
   }

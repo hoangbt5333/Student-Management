@@ -9,7 +9,7 @@ import { ModalComponent } from './modal.component';
     <app-modal [title]="title" (close)="onClose()">
       <p id="test-content">Nội dung test</p>
     </app-modal>
-  `
+  `,
 })
 class TestHostComponent {
   title = 'Test Modal Title';
@@ -55,11 +55,11 @@ describe('ModalComponent', () => {
     expect(hostComponent.closed).toBe(true);
   });
 
-  it('should emit close when clicking on the backdrop', () => {
+  it('should NOT emit close when clicking on the backdrop', () => {
     const el = fixture.nativeElement as HTMLElement;
     const backdrop = el.querySelector('.modal-backdrop') as HTMLElement;
     backdrop.click();
-    expect(hostComponent.closed).toBe(true);
+    expect(hostComponent.closed).toBe(false);
   });
 
   it('should NOT emit close when clicking inside the modal dialog', () => {
