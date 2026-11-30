@@ -27,18 +27,20 @@ Skill này hướng dẫn **Antigravity Main Agent (Coordinator / Nhạc trưở
     * Khi cần đánh giá: Ủy quyền cho **Reviewer Subagent**.
   * Quản trị State Machine (`state/<exec_id>.json`), quản lý Git worktrees, kích hoạt validation gate và tích hợp (`integrate`).
 * **Architect (Subagent chuyên trách)**:
-  * Được Coordinator kích hoạt bằng `invoke_subagent` (Role: "Architect", dựa trên `.agents/agents/architect.md`).
+  * Được Coordinator kích hoạt bằng `invoke_subagent` (`TypeName: "self"`, `Role: "Architect"`, `Model`: đọc `models.architect.antigravity` trong `project.config.json`).
+  * **Lưu ý nạp Agent Prompt (BẮT BUỘC):** Antigravity `invoke_subagent` KHÔNG tự nạp file `.agents/agents/*.md`. Coordinator phải đọc `.agents/agents/architect.md` và nhúng toàn bộ quy tắc vai trò vào `Prompt`.
   * Hoạt động trong context sạch (Read-only), khảo sát codebase (Angular Explicit Layering, consumers, dependencies).
   * Phân rã mục tiêu thành các Task độc lập trong đồ thị DAG (`tasks.json`).
   * Phân chia `owned_files` không chồng chéo để tối ưu cho việc thực thi song song.
   * Tự động kiểm chứng kế hoạch bằng `node orchestrator/cli.mjs check --tasks tasks.json`.
   * Trả về kết quả `tasks.json` cho Coordinator.
 * **Coder (Subagent chuyên trách)**:
-  * Được Coordinator kích hoạt bằng `invoke_subagent` (Role: "Coder", dựa trên `.agents/agents/coder.md`).
+  * Được Coordinator kích hoạt bằng `invoke_subagent` (`TypeName: "self"`, `Role: "Coder <TASK-ID>"`, `Model`: đọc `models.coder.antigravity` trong `project.config.json`). Coordinator nhúng `.agents/agents/coder.md` + Task Brief vào `Prompt`.
   * Chỉ sửa code trong phạm vi thư mục worktree `../wt/<TASK-ID>` và danh sách `owned_files`.
   * Trước khi kết thúc, phải tạo file `.task-report.json` với `result: "READY_FOR_REVIEW"`.
+  * Vì Antigravity không có sự kiện hook `SubagentStop`, ngay khi nhận kết quả từ Coder subagent, Coordinator BẮT BUỘC chạy `node orchestrator/cli.mjs report-check <TASK-ID> --exec <EXEC-ID>` để kiểm tra báo cáo bàn giao thay cho `SubagentStop`.
 * **Reviewer (Subagent chuyên trách)**:
-  * Được Coordinator kích hoạt bằng `invoke_subagent` (Role: "Reviewer", dựa trên `.agents/agents/reviewer.md`).
+  * Được Coordinator kích hoạt bằng `invoke_subagent` (`TypeName: "self"`, `Role: "Reviewer <TASK-ID>"`, `Model`: đọc `models.reviewer.antigravity` trong `project.config.json`). Coordinator nhúng `.agents/agents/reviewer.md` vào `Prompt`.
   * Đánh giá độc lập `git diff` so với tiêu chí nghiệm thu (AC).
   * Trả về kết luận `APPROVED` hoặc `CHANGES_REQUESTED`.
 
@@ -79,10 +81,11 @@ Nếu mảng `ready` có từ 2 Task trở lên:
 ### Bước 0: Ủy quyền cho Architect Subagent (Architect Phase)
 Khi đã xác định thực thi theo Chế độ Multi-Agent Orchestrator và chưa có `tasks.json`:
 1. Coordinator **TUYỆT ĐỐI KHÔNG TỰ MÌNH KHẢO SÁT TOÀN BỘ CODE** (tránh làm phình context window của phiên chính).
-2. Coordinator gọi `invoke_subagent`:
-   * **Role**: `Architect`
-   * **Model**: Kế thừa hoặc theo `models.architect` trong `project.config.json`
-   * **Prompt**: Chuyển yêu cầu của người dùng, đính kèm quy tắc từ `.agents/agents/architect.md`, yêu cầu:
+2. Coordinator đọc `project.config.json` (`models.architect.antigravity`) và `.agents/agents/architect.md`, rồi gọi `invoke_subagent`:
+   * **TypeName**: `"self"`
+   * **Role**: `"Architect"`
+   * **Model**: giá trị từ `project.config.json` (`models.architect.antigravity`) — không để mặc định `inherit`
+   * **Prompt**: Nhúng đầy đủ quy tắc từ `.agents/agents/architect.md` cùng yêu cầu của người dùng, yêu cầu:
      1. Khảo sát codebase (read-only), xác định ranh giới kiến trúc và consumers.
      2. Thiết kế đồ thị DAG và phân chia `owned_files` cô lập để tối đa hóa khả năng chạy song song.
      3. Tạo/cập nhật file `tasks.json` theo đúng schema.
@@ -104,9 +107,11 @@ node orchestrator/cli.mjs init --exec EXEC-001 --tasks tasks.json
 2. Với **mỗi task** trong mảng `ready`:
    * Tạo worktree: `node orchestrator/cli.mjs worktree <TASK-ID> --exec EXEC-001`
    * Lấy task brief: `node orchestrator/cli.mjs brief <TASK-ID> --exec EXEC-001`
-   * Gọi `invoke_subagent`:
-     * **Role**: `Coder <TASK-ID>`
-     * **Prompt**: Đính kèm Task Brief và quy chuẩn từ `.agents/agents/coder.md`, chỉ định rõ đường dẫn worktree `../wt/<TASK-ID>`, danh sách `owned_files`, và yêu cầu tạo `.task-report.json`.
+   * Đọc `.agents/agents/coder.md` và `models.coder.antigravity` trong `project.config.json`, gọi `invoke_subagent`:
+     * **TypeName**: `"self"`
+     * **Role**: `"Coder <TASK-ID>"`
+     * **Model**: giá trị từ `project.config.json` (`models.coder.antigravity`)
+     * **Prompt**: Nhúng đầy đủ Task Brief và nội dung `.agents/agents/coder.md`, chỉ định rõ đường dẫn worktree `../wt/<TASK-ID>`, danh sách `owned_files`, và yêu cầu tạo `.task-report.json`.
 3. Dừng lượt gọi tool và chờ các Coder Subagents làm việc song song trong nền.
 
 ### Bước 3: Xử lý bất đồng bộ khi từng Task hoàn thành
@@ -118,7 +123,7 @@ Khi nhận được tin nhắn báo hoàn thành từ bất kỳ Coder Subagent 
    ```
    * Nếu FAIL: Gửi `send_message` cho Subagent đó yêu cầu sửa lại.
 2. **Reviewer Gate cho Task đó**:
-   Gọi `invoke_subagent` cho vai trò Reviewer (`Role: "Reviewer <TASK-ID>"` kèm quy tắc `.agents/agents/reviewer.md`). Khi Reviewer kết luận `APPROVED`:
+   Đọc `.agents/agents/reviewer.md` và `models.reviewer.antigravity` trong `project.config.json`, gọi `invoke_subagent` (`TypeName: "self"`, `Role: "Reviewer <TASK-ID>"`, `Model: models.reviewer.antigravity`, `Prompt` nhúng nội dung `.agents/agents/reviewer.md`). Khi Reviewer kết luận `APPROVED`:
    ```powershell
    node orchestrator/cli.mjs review-record <TASK-ID> --exec EXEC-001 --verdict APPROVED
    ```
