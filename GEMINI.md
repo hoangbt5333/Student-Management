@@ -50,7 +50,7 @@ Agent linh hoạt hoạt động theo 2 chế độ:
 
 ## Project Overview
 - **Project Name:** user-management
-- **Base Branch:** test/multi-agent-framework
+- **Base Branch:** main
 
 ## Code Conventions
 - Follow standard project linting and formatting rules.
