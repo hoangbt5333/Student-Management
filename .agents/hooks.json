@@ -20,11 +20,31 @@
             "timeout": 15
           }
         ]
+      },
+      {
+        "matcher": "read_file|view_file|read_text_file|read_multiple_files",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node hook-runner.mjs guard-read",
+            "timeout": 15
+          }
+        ]
       }
     ],
     "PostToolUse": [
       {
-        "matcher": "*",
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../scripts/format-hook.mjs",
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "run_command|write_file|edit_file|invoke_subagent",
         "hooks": [
           {
             "type": "command",
