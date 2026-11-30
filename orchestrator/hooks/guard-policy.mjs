@@ -8,7 +8,7 @@ const ALLOW = { allow: true };
 const deny = (reason) => ({ allow: false, reason });
 
 // Phần của khung / bằng chứng mà Agent không được xóa (đường dẫn gốc đầu tiên so với cwd)
-export const PROTECTED = ['.git', '.claude', 'orchestrator', 'state', 'logs', 'project.config.json'];
+export const PROTECTED = ['.git', '.claude', '.agents', 'orchestrator', 'state', 'logs', 'project.config.json'];
 
 const WRAPPERS = new Set(['env', 'command', 'nice', 'nohup', 'time', 'exec', 'xargs', 'timeout', 'stdbuf', 'builtin', 'setsid']);
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'ksh']);

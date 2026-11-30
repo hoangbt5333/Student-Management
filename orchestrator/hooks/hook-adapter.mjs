@@ -11,16 +11,18 @@ export function parseHookInput(rawInput) {
     rawInput.toolCall ||
     rawInput.workspacePaths ||
     rawInput.conversationId ||
-    rawInput.terminationReason
+    rawInput.terminationReason ||
+    rawInput.hookEventName
   );
 
   let toolName = null;
   let command = null;
   let filePath = null;
+  let filePaths = [];
   let cwd = rawInput.cwd || process.cwd();
   let root = process.env.CLAUDE_PROJECT_DIR || null;
   let agentType = rawInput.agent_type || null;
-  let eventName = rawInput.hook_event_name || null;
+  let eventName = rawInput.hook_event_name ?? rawInput.hookEventName ?? null;
   let toolUseId = rawInput.tool_use_id || null;
   let sessionId = rawInput.session_id || rawInput.conversationId || null;
   let stopHookActive = Boolean(rawInput.stop_hook_active);
@@ -33,7 +35,12 @@ export function parseHookInput(rawInput) {
       toolName = rawInput.toolCall.name;
       const args = rawInput.toolCall.args || {};
       command = typeof args.CommandLine === 'string' ? args.CommandLine : (typeof args.command === 'string' ? args.command : null);
-      filePath = args.Path ?? args.path ?? args.file_path ?? null;
+      filePath = args.Path ?? args.path ?? args.file_path ?? args.TargetFile ?? null;
+      if (Array.isArray(args.paths)) {
+        filePaths = args.paths.filter((p) => typeof p === 'string' && p.length > 0);
+      } else if (typeof filePath === 'string' && filePath.length > 0) {
+        filePaths = [filePath];
+      }
     }
     if (rawInput.terminationReason) {
       eventName = 'Stop';
@@ -43,6 +50,11 @@ export function parseHookInput(rawInput) {
     const ti = rawInput.tool_input || {};
     command = typeof ti.command === 'string' ? ti.command : null;
     filePath = ti.file_path ?? ti.notebook_path ?? ti.path ?? null;
+    if (Array.isArray(ti.paths)) {
+      filePaths = ti.paths.filter((p) => typeof p === 'string' && p.length > 0);
+    } else if (typeof filePath === 'string' && filePath.length > 0) {
+      filePaths = [filePath];
+    }
   }
 
   return {
@@ -51,6 +63,7 @@ export function parseHookInput(rawInput) {
     toolName,
     command,
     filePath,
+    filePaths,
     cwd,
     root,
     agentType,
