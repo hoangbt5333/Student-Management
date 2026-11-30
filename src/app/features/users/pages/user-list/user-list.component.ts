@@ -1,4 +1,13 @@
-import { Component, OnInit, effect, inject, signal, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  effect,
+  inject,
+  signal,
+  ViewChild,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -12,12 +21,23 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { TooltipDirective } from '../../../../shared/directives/tooltip/tooltip.directive';
 import type { User, UserRole, UserStatus } from '../../models/user.model';
-import { confirmDiscardChanges, HasPendingChanges } from '../../../../core/guards/pending-changes.guard';
+import {
+  confirmDiscardChanges,
+  HasPendingChanges,
+} from '../../../../core/guards/pending-changes.guard';
 
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [UserFormComponent, UserDetailComponent, ModalComponent, PaginationComponent, TooltipDirective, DatePipe, ReactiveFormsModule],
+  imports: [
+    UserFormComponent,
+    UserDetailComponent,
+    ModalComponent,
+    PaginationComponent,
+    TooltipDirective,
+    DatePipe,
+    ReactiveFormsModule,
+  ],
   templateUrl: './user-list.component.html',
   styleUrl: './user-list.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,11 +72,7 @@ export class UserListComponent implements OnInit, HasPendingChanges {
     });
 
     this.searchControl.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((keyword) => {
         this.userFacade.setSearchTerm(keyword);
       });
@@ -81,6 +97,7 @@ export class UserListComponent implements OnInit, HasPendingChanges {
     this.editingUser.set(null);
     this.showDetail.set(false);
     this.showForm.set(true);
+    this.userFacade.clearMessages();
   }
 
   openEdit(user: User): void {
@@ -88,6 +105,7 @@ export class UserListComponent implements OnInit, HasPendingChanges {
     this.showDetail.set(false);
     this.userFacade.selectUser(user.id);
     this.showForm.set(true);
+    this.userFacade.clearMessages();
   }
 
   openDetail(user: User): void {
@@ -124,9 +142,7 @@ export class UserListComponent implements OnInit, HasPendingChanges {
 
   isLastActiveAdmin(user: User): boolean {
     return (
-      user.role === 'admin' &&
-      user.status === 'active' &&
-      this.userFacade.activeAdminCount() <= 1
+      user.role === 'admin' && user.status === 'active' && this.userFacade.activeAdminCount() <= 1
     );
   }
 

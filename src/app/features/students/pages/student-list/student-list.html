@@ -19,6 +19,12 @@
       [title]="selectedStudent() ? 'Cập nhật sinh viên' : 'Thêm sinh viên mới'"
       (close)="cancelEdit()"
     >
+      @if (facade.errorMessage()) {
+        <div class="message error error-banner" role="alert">
+          <span class="error-message">{{ facade.errorMessage() }}</span>
+        </div>
+      }
+
       <app-student-form
         [student]="selectedStudent()"
         (save)="saveStudent($event)"
@@ -27,7 +33,7 @@
     </app-modal>
   }
 
-  @if (facade.errorMessage()) {
+  @if (!showForm() && facade.errorMessage()) {
     <div class="message error error-banner" role="alert">
       <span class="error-message">{{ facade.errorMessage() }}</span>
     </div>
@@ -90,7 +96,9 @@
       <span>Sắp xếp theo</span>
       <select [value]="facade.sortBy()" (change)="setSortBy($any($event.target).value)">
         @for (field of sortFields; track field.value) {
-          <option [value]="field.value" [selected]="field.value === facade.sortBy()">{{ field.label }}</option>
+          <option [value]="field.value" [selected]="field.value === facade.sortBy()">
+            {{ field.label }}
+          </option>
         }
       </select>
     </label>

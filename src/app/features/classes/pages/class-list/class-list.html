@@ -17,6 +17,12 @@
       [title]="editingClass() ? 'Cập nhật lớp học' : 'Thêm lớp học mới'"
       (close)="closeForm()"
     >
+      @if (facade.errorMessage()) {
+        <div class="message error error-banner" role="alert">
+          <span>{{ facade.errorMessage() }}</span>
+        </div>
+      }
+
       <app-class-form
         [classItem]="editingClass()"
         (saved)="onSave($event)"
@@ -25,7 +31,7 @@
     </app-modal>
   }
 
-  @if (facade.errorMessage()) {
+  @if (!showForm() && facade.errorMessage()) {
     <div class="message error error-banner" role="alert">
       <span>{{ facade.errorMessage() }}</span>
     </div>

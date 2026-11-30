@@ -18,7 +18,7 @@
     }
   </header>
 
-  @if (errorMessage()) {
+  @if (!showForm() && errorMessage()) {
     <div class="message error" role="alert">
       <span>{{ errorMessage() }}</span>
     </div>
@@ -34,6 +34,12 @@
       [title]="editingId() ? 'Cập nhật điểm sinh viên' : 'Nhập điểm mới'"
       (close)="closeForm()"
     >
+      @if (errorMessage()) {
+        <div class="message error" role="alert">
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+
       <form [formGroup]="form" (ngSubmit)="save()" class="form-card grade-form form-body">
         <div class="form-grid">
           <div class="form-group field">

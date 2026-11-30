@@ -98,7 +98,7 @@ describe('ClassList', () => {
       code: 'CLS001',
       name: 'CNTT-K68-01',
       department: 'Công nghệ thông tin',
-      academicYear: '2025-2026'
+      academicYear: '2025-2026',
     };
 
     component.openEditForm(mockClass);
@@ -138,12 +138,12 @@ describe('ClassList', () => {
     }
   });
 
-
   it('warns and blocks closing form when form has unsaved changes and user cancels confirm', () => {
     component.openAddForm();
     fixture.detectChanges();
 
-    const formComp = fixture.debugElement.query(By.directive(ClassForm)).componentInstance as ClassForm;
+    const formComp = fixture.debugElement.query(By.directive(ClassForm))
+      .componentInstance as ClassForm;
     formComp.form.controls.name.setValue('New Class Name');
     formComp.form.markAsDirty();
     fixture.detectChanges();
@@ -161,7 +161,8 @@ describe('ClassList', () => {
     component.openAddForm();
     fixture.detectChanges();
 
-    const formComp = fixture.debugElement.query(By.directive(ClassForm)).componentInstance as ClassForm;
+    const formComp = fixture.debugElement.query(By.directive(ClassForm))
+      .componentInstance as ClassForm;
     formComp.form.controls.name.setValue('New Class Name');
     formComp.form.markAsDirty();
     fixture.detectChanges();
@@ -243,5 +244,19 @@ describe('ClassList', () => {
     expect(unauthFixture.debugElement.query(By.css('.btn-view-detail'))).toBeTruthy();
     expect(unauthFixture.debugElement.query(By.css('.btn-edit-class'))).toBeNull();
     expect(unauthFixture.debugElement.query(By.css('.btn-delete-class'))).toBeNull();
+  });
+
+  it('should display duplicate code error inside the modal when saving fails', () => {
+    component.openAddForm();
+    component.onSave({ classItem: { ...mockClass }, mode: 'add' });
+    fixture.detectChanges();
+
+    const modalDe = fixture.debugElement.query(By.directive(ModalComponent));
+    expect(modalDe).not.toBeNull();
+
+    const modalError = modalDe.query(By.css('.error-banner'));
+    expect(modalError).not.toBeNull();
+    expect(modalError.nativeElement.textContent).toContain('Mã lớp "CLS001" đã tồn tại.');
+    expect(fixture.debugElement.queryAll(By.css('.error-banner')).length).toBe(1);
   });
 });
