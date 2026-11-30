@@ -16,7 +16,9 @@
       <div>
         <p class="eyebrow">Chi tiết lớp học</p>
         <h1>{{ item.name }}</h1>
-        <p class="muted">Mã lớp: <code>{{ item.code || item.id }}</code></p>
+        <p class="muted">
+          Mã lớp: <code>{{ item.code || item.id }}</code>
+        </p>
       </div>
 
       <div class="actions">
@@ -31,16 +33,22 @@
         <h2>Thông tin lớp học</h2>
         <dl>
           <dt>Mã lớp</dt>
-          <dd><code>{{ item.code || item.id }}</code></dd>
+          <dd>
+            <code>{{ item.code || item.id }}</code>
+          </dd>
 
           <dt>Tên lớp</dt>
-          <dd><strong>{{ item.name }}</strong></dd>
+          <dd>
+            <strong>{{ item.name }}</strong>
+          </dd>
 
           <dt>Khoa / Ngành</dt>
           <dd>{{ item.department || 'Chưa phân khoa' }}</dd>
 
           <dt>Niên khóa</dt>
-          <dd><span class="badge badge-neutral">{{ item.academicYear }}</span></dd>
+          <dd>
+            <span class="badge badge-neutral">{{ item.academicYear }}</span>
+          </dd>
         </dl>
       </section>
 
@@ -49,13 +57,21 @@
         <div class="metric-card info">
           <div class="metric-header">
             <span class="metric-label label">Tổng sinh viên</span>
-            <span class="badge" [class.badge-success]="students().length > 0" [class.badge-warning]="students().length === 0">
+            <span
+              class="badge"
+              [class.badge-success]="students().length > 0"
+              [class.badge-warning]="students().length === 0"
+            >
               {{ students().length > 0 ? 'Hoạt động' : 'Chưa phân bổ' }}
             </span>
           </div>
           <strong class="metric-value score">{{ students().length }}</strong>
           <small class="metric-hint hint">
-            {{ students().length > 0 ? 'Sinh viên chính thức trong lớp' : 'Lớp hiện chưa có sinh viên nào' }}
+            {{
+              students().length > 0
+                ? 'Sinh viên chính thức trong lớp'
+                : 'Lớp hiện chưa có sinh viên nào'
+            }}
           </small>
         </div>
       </section>
@@ -85,7 +101,9 @@
             <tbody>
               @for (student of students(); track student.id) {
                 <tr>
-                  <td><code>{{ student.code || student.id }}</code></td>
+                  <td>
+                    <code>{{ student.code || student.id }}</code>
+                  </td>
                   <td>
                     <a [routerLink]="['/students', student.id]" class="student-name-link">
                       <strong>{{ student.name }}</strong>
@@ -94,7 +112,9 @@
                   <td>
                     <a [href]="'mailto:' + student.email" class="email-link">{{ student.email }}</a>
                   </td>
-                  <td><code>{{ student.phone }}</code></td>
+                  <td>
+                    <code>{{ student.phone }}</code>
+                  </td>
                   <td class="col-actions">
                     <div class="action-buttons actions">
                       <a
@@ -104,8 +124,20 @@
                         title="Xem chi tiết sinh viên"
                         [attr.aria-label]="'Xem chi tiết sinh viên ' + student.name"
                       >
-                        <svg class="action-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7Z" />
+                        <svg
+                          class="action-icon"
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
                       </a>

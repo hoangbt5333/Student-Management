@@ -16,7 +16,9 @@
       <div>
         <p class="eyebrow">Hồ sơ giảng viên</p>
         <h1>{{ item.name }}</h1>
-        <p class="muted">Mã giảng viên: <code>{{ item.code || item.id }}</code></p>
+        <p class="muted">
+          Mã giảng viên: <code>{{ item.code || item.id }}</code>
+        </p>
       </div>
 
       <div class="actions">
@@ -31,13 +33,19 @@
         <h2>Thông tin cơ bản</h2>
         <dl>
           <dt>Mã giảng viên</dt>
-          <dd><code>{{ item.code || item.id }}</code></dd>
+          <dd>
+            <code>{{ item.code || item.id }}</code>
+          </dd>
 
           <dt>Họ và tên</dt>
-          <dd><strong>{{ item.name }}</strong></dd>
+          <dd>
+            <strong>{{ item.name }}</strong>
+          </dd>
 
           <dt>Email</dt>
-          <dd><a [href]="'mailto:' + item.email" class="email-link">{{ item.email }}</a></dd>
+          <dd>
+            <a [href]="'mailto:' + item.email" class="email-link">{{ item.email }}</a>
+          </dd>
 
           <dt>Khoa / Bộ môn</dt>
           <dd>{{ item.department || 'Chưa cập nhật' }}</dd>
@@ -49,13 +57,21 @@
         <div class="metric-card info">
           <div class="metric-header">
             <span class="metric-label label">Môn học phụ trách</span>
-            <span class="badge" [class.badge-success]="subjects().length > 0" [class.badge-warning]="subjects().length === 0">
+            <span
+              class="badge"
+              [class.badge-success]="subjects().length > 0"
+              [class.badge-warning]="subjects().length === 0"
+            >
               {{ subjects().length > 0 ? 'Đang giảng dạy' : 'Chưa phân công' }}
             </span>
           </div>
           <strong class="metric-value score">{{ subjects().length }}</strong>
           <small class="metric-hint hint">
-            {{ subjects().length > 0 ? 'Môn học được giao trong hệ thống' : 'Hiện chưa phụ trách môn nào' }}
+            {{
+              subjects().length > 0
+                ? 'Môn học được giao trong hệ thống'
+                : 'Hiện chưa phụ trách môn nào'
+            }}
           </small>
         </div>
       </section>
@@ -65,7 +81,9 @@
       <div class="panel-header section-heading">
         <div>
           <h2>Danh sách môn học phụ trách</h2>
-          <p class="panel-subtitle">Các học phần do giảng viên {{ item.name }} trực tiếp giảng dạy</p>
+          <p class="panel-subtitle">
+            Các học phần do giảng viên {{ item.name }} trực tiếp giảng dạy
+          </p>
         </div>
         <span class="count">Tổng cộng: {{ subjects().length }} môn học</span>
       </div>
@@ -84,13 +102,17 @@
             <tbody>
               @for (subject of subjects(); track subject.id) {
                 <tr>
-                  <td><code>{{ subject.code || subject.id }}</code></td>
+                  <td>
+                    <code>{{ subject.code || subject.id }}</code>
+                  </td>
                   <td>
                     <a [routerLink]="['/subjects', subject.id]" class="subject-name-link">
                       <strong>{{ subject.name }}</strong>
                     </a>
                   </td>
-                  <td><span class="score">{{ subject.credits }}</span> tín chỉ</td>
+                  <td>
+                    <span class="score">{{ subject.credits }}</span> tín chỉ
+                  </td>
                   <td class="col-actions">
                     <div class="action-buttons actions">
                       <a
@@ -100,8 +122,20 @@
                         title="Xem chi tiết môn học"
                         [attr.aria-label]="'Xem chi tiết môn học ' + subject.name"
                       >
-                        <svg class="action-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7Z" />
+                        <svg
+                          class="action-icon"
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
                           <circle cx="12" cy="12" r="3" />
                         </svg>
                       </a>
