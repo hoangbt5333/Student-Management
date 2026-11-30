@@ -1,5 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, effect, inject, OnInit, signal, ChangeDetectionStrategy, HostListener } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+  HostListener,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -7,9 +15,13 @@ import { GradeFacade } from '../../facades/grade.facade';
 import { StudentFacade } from '../../../students/facades/student.facade';
 import { SubjectFacade } from '../../../subjects/facades/subject.facade';
 import { AuthFacade } from '../../../../core/auth/facades/auth.facade';
+import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { TooltipDirective } from '../../../../shared/directives/tooltip/tooltip.directive';
-import { confirmDiscardChanges, HasPendingChanges } from '../../../../core/guards/pending-changes.guard';
+import {
+  confirmDiscardChanges,
+  HasPendingChanges,
+} from '../../../../core/guards/pending-changes.guard';
 import type { Grade } from '../../models/grade.model';
 import type { Student } from '../../../students/models/student.model';
 import type { Subject } from '../../../subjects/models/subject.model';
@@ -17,7 +29,14 @@ import type { Subject } from '../../../subjects/models/subject.model';
 @Component({
   selector: 'app-grade-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, PaginationComponent, TooltipDirective],
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterLink,
+    ModalComponent,
+    PaginationComponent,
+    TooltipDirective,
+  ],
   templateUrl: './grade-list.html',
   styleUrl: './grade-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,7 +80,6 @@ export class GradeListComponent implements OnInit, HasPendingChanges {
       event.preventDefault();
     }
   }
-
 
   private waitingForSave = false;
 
@@ -139,7 +157,7 @@ export class GradeListComponent implements OnInit, HasPendingChanges {
         id: this.editingId() || undefined,
         ...value,
       },
-      this.editingId() ? 'update' : 'add'
+      this.editingId() ? 'update' : 'add',
     );
   }
 

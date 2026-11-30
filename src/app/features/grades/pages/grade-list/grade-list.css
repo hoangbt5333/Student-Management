@@ -21,11 +21,25 @@
   color: var(--color-slate-500);
 }
 
-/* Form Layout */
+/* Modal Form Layout */
+.form-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  width: 100%;
+}
+
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+}
+
+.score-form-group {
+  grid-column: span 2;
+  max-width: 240px;
 }
 
 .required {

@@ -8,6 +8,7 @@ import { GradeService } from '../../services/grade.service';
 import { StudentService } from '../../../students/services/student.service';
 import { SubjectService } from '../../../subjects/services/subject.service';
 import { AuthFacade } from '../../../../core/auth/facades/auth.facade';
+import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { GradeListComponent } from './grade-list';
 
 describe('GradeListComponent', () => {
@@ -32,9 +33,8 @@ describe('GradeListComponent', () => {
         {
           provide: GradeService,
           useValue: {
-            getGrades: () => of([
-              { id: 'D001', studentId: 'SV002', subjectId: 'MH002', score: 9.0 }
-            ]),
+            getGrades: () =>
+              of([{ id: 'D001', studentId: 'SV002', subjectId: 'MH002', score: 9.0 }]),
             createGrade: (grade: unknown) => {
               createGradeCalls.push(grade);
               return of({ ...(grade as object), id: 'generated-id' });
@@ -45,17 +45,14 @@ describe('GradeListComponent', () => {
         {
           provide: StudentService,
           useValue: {
-            getStudents: () => of([
-              { id: 'SV002', code: 'SV002', name: 'Nguyen Van A' }
-            ]),
+            getStudents: () => of([{ id: 'SV002', code: 'SV002', name: 'Nguyen Van A' }]),
           },
         },
         {
           provide: SubjectService,
           useValue: {
-            getSubjects: () => of([
-              { id: 'MH002', code: 'MH002', name: 'Lap trinh Web', credits: 3 }
-            ]),
+            getSubjects: () =>
+              of([{ id: 'MH002', code: 'MH002', name: 'Lap trinh Web', credits: 3 }]),
           },
         },
       ],
@@ -96,19 +93,23 @@ describe('GradeListComponent', () => {
   });
 
   it('uses entity codes for display while retaining IDs for grade relations', () => {
-    component.students.set([{
-      id: 'R2J5VkW',
-      code: 'SV005',
-      name: 'Phạm Văn C',
-      email: 'student@example.com',
-      phone: '0900000000',
-    }]);
-    component.subjects.set([{
-      id: 'LP7XYCZ',
-      code: 'MH006',
-      name: 'IP',
-      credits: 3,
-    }]);
+    component.students.set([
+      {
+        id: 'R2J5VkW',
+        code: 'SV005',
+        name: 'Phạm Văn C',
+        email: 'student@example.com',
+        phone: '0900000000',
+      },
+    ]);
+    component.subjects.set([
+      {
+        id: 'LP7XYCZ',
+        code: 'MH006',
+        name: 'IP',
+        credits: 3,
+      },
+    ]);
 
     expect(component.studentCode('R2J5VkW')).toBe('SV005');
     expect(component.subjectCode('LP7XYCZ')).toBe('MH006');
@@ -129,6 +130,9 @@ describe('GradeListComponent', () => {
 
     expect(component.showForm()).toBe(true);
     expect(fixture.debugElement.query(By.css('.form-card'))).toBeTruthy();
+    const modalDe = fixture.debugElement.query(By.directive(ModalComponent));
+    expect(modalDe).toBeTruthy();
+    expect((modalDe.componentInstance as ModalComponent).title()).toBe('Nhập điểm mới');
 
     const cancelBtn = fixture.debugElement.query(By.css('.cancel-button'));
     cancelBtn.nativeElement.click();
@@ -136,6 +140,7 @@ describe('GradeListComponent', () => {
     await fixture.whenStable();
 
     expect(component.showForm()).toBe(false);
+    expect(fixture.debugElement.query(By.directive(ModalComponent))).toBeFalsy();
   });
 
   it('should render grade rows and score pills in data table', () => {
@@ -168,10 +173,22 @@ describe('GradeListComponent', () => {
     expect(editBtn.query(By.css('svg.action-icon'))).toBeTruthy();
   });
 
-  it('should open edit form when edit icon button is clicked', () => {
+  it('should open edit modal with populated data when edit icon button is clicked', async () => {
     const editSpy = vi.spyOn(component, 'edit');
     const editBtn = fixture.debugElement.query(By.css('.btn-edit-grade'));
     editBtn.nativeElement.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
     expect(editSpy).toHaveBeenCalled();
+    expect(component.showForm()).toBe(true);
+    const modalDe = fixture.debugElement.query(By.directive(ModalComponent));
+    expect(modalDe).toBeTruthy();
+    expect((modalDe.componentInstance as ModalComponent).title()).toBe('Cập nhật điểm sinh viên');
+
+    (modalDe.componentInstance as ModalComponent).close.emit();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(component.showForm()).toBe(false);
   });
 });
