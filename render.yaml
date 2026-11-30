@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: user-management-api
+    runtime: node
+    plan: free
+    buildCommand: pnpm install --frozen-lockfile
+    startCommand: pnpm exec json-server db.json --host 0.0.0.0 --port $PORT
