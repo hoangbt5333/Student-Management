@@ -43,8 +43,6 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-db.json
-
 # Environment files
 .env
 .env.local
