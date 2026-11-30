@@ -60,6 +60,11 @@ function main() {
 
   const { spec } = parseArgs();
 
+  // 0. Agent Rules & Skills Sync Check
+  if (!runStep('Agent Sync Check (Claude Code & Antigravity)', 'pnpm run sync:check')) {
+    process.exit(1);
+  }
+
   // 1. Architecture Boundary Checks
   if (!runStep('Architecture Boundary Checks', 'node scripts/check-architecture.mjs')) {
     process.exit(1);
