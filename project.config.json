@@ -67,10 +67,26 @@
     ]
   },
   "models": {
-    "architect": "sonnet",
-    "coder": "sonnet",
-    "reviewer": "sonnet",
-    "release": "haiku"
+    "architect": {
+      "claude": "sonnet",
+      "antigravity": "pro"
+    },
+    "coder": {
+      "claude": "sonnet",
+      "antigravity": "pro"
+    },
+    "reviewer": {
+      "claude": "sonnet",
+      "antigravity": "pro"
+    },
+    "release": {
+      "claude": "haiku",
+      "antigravity": "flash"
+    },
+    "documentation": {
+      "claude": "sonnet",
+      "antigravity": "flash"
+    }
   },
   "handoff": {
     "agent_types": [
