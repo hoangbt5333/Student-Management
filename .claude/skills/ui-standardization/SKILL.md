@@ -94,4 +94,4 @@ Confirm:
 
 - Design Tokens Specification: [design-tokens.md](references/design-tokens.md)
 - Standard Component Snippets: [component-patterns.md](references/component-patterns.md)
-- Architecture boundaries: `.agents/skills/project-architecture/SKILL.md`
+- Architecture boundaries: `.claude/skills/project-architecture/SKILL.md`

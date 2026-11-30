@@ -84,15 +84,18 @@ This verifies:
 2. `npm run build`: Type-checks and builds application + SSR server.
 3. `npm run test:ci`: Executes all Vitest unit test suites.
 
-### Step 6: Git Commit & Completion Report
-1. **Commit Local Changes**:
-   - Follow the `git-commit` protocol: stage newly created and modified files (`git add ...`).
-   - Create a Conventional Commit (e.g., `git commit -m "feat(<feature>): implement <feature-summary>"`).
-   - Never push to remote.
+### Step 6: Local Commit & Completion Report
+1. **Validate Commit & Commit Local Changes**:
+   - Stage newly created and modified files (`git add <files>`).
+   - Validate the Conventional Commit message and commit locally (never push to remote):
+     ```bash
+     node scripts/check-commit-msg.mjs --msg "feat(<feature>): <feature-summary>"
+     git commit -m "feat(<feature>): <feature-summary>"
+     ```
 2. **Provide Completion Summary**:
    - Files created and modified.
-   - Output from `npm run verify` demonstrating zero errors and passing tests.
-   - Git Commit info (hash and message).
+   - Output from `pnpm run verify` demonstrating zero errors and passing tests.
+   - Git Commit info (hash from `git rev-parse --short HEAD` and commit message).
    - Brief functional walkthrough.
 
 ---
@@ -100,5 +103,5 @@ This verifies:
 ## 3. Reference Files
 
 - [feature-workflow.md](references/feature-workflow.md): Complete code templates and implementation examples for all 6 layers.
-- Architecture standard: `.github/skills/project-architecture/references/architecture.md`.
-- Coding conventions: `.github/skills/project-architecture/references/coding-conventions.md`.
+- Architecture standard: `.agents/skills/project-architecture/references/architecture.md`.
+- Coding conventions: `.agents/skills/project-architecture/references/coding-conventions.md`.

@@ -67,15 +67,23 @@ flowchart TD
 - Apply the minimal code modification needed to solve the problem.
 - Preserve existing comments, docstrings, and unrelated code.
 
-### Phase 4: Full Automated Verification
-Execute the 3-in-1 verification pipeline:
+### Phase 4: Full Automated Verification & Local Commit
+Execute the verification pipeline:
 ```bash
-cmd /c npm run verify
+pnpm run verify
 ```
 Confirm:
 - Architecture boundary checks: **PASSED (0 violations)**.
-- Angular build & SSR build: **PASSED (0 errors)**.
+- ESLint, Angular build & SSR build: **PASSED (0 errors)**.
 - Vitest test suite: **PASSED (100% pass rate)**.
+
+After verification passes, stage and commit locally using Conventional Commits (validated by `scripts/check-commit-msg.mjs`):
+```bash
+node scripts/check-commit-msg.mjs --msg "fix(<scope>): <concise-bug-fix-description>"
+git add <modified-files>
+git commit -m "fix(<scope>): <concise-bug-fix-description>"
+```
+Do not push to remote.
 
 ---
 
@@ -85,12 +93,13 @@ When reporting debugging findings to the user or team, provide:
 1. **Problem Summary**: Concise description of what failed and under what conditions.
 2. **Root Cause Analysis**: The exact file, line number, and mechanical reason for the failure.
 3. **Surgical Fix**: The precise code change applied.
-4. **Verification Evidence**: Output from `npm run verify` demonstrating green checks.
+4. **Verification Evidence**: Output from `pnpm run verify` demonstrating green checks.
+5. **Git Commit Info**: Commit hash (`git rev-parse --short HEAD`) and commit message.
 
 ---
 
 ## 5. References
 
 - Detailed troubleshooting patterns: [debugging-guide.md](references/debugging-guide.md)
-- 4-Tier validation rules: `.github/skills/code-validation/references/validation-rules.md`
-- Architecture boundaries: `.github/skills/project-architecture/references/architecture.md`
+- 4-Tier validation rules: `.claude/skills/code-validation/references/validation-rules.md`
+- Architecture boundaries: `.claude/skills/project-architecture/references/architecture.md`

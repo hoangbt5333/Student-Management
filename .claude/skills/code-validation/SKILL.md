@@ -81,5 +81,5 @@ If any sub-step fails, diagnose and fix according to the **Failure Remediation G
 ## 4. References
 
 - Detailed rules & examples: [validation-rules.md](references/validation-rules.md)
-- Architecture standard: `.agents/skills/project-architecture/SKILL.md`
-- Coding conventions: `.agents/skills/project-architecture/references/coding-conventions.md`
+- Architecture standard: `.claude/skills/project-architecture/SKILL.md`
+- Coding conventions: `.claude/skills/project-architecture/references/coding-conventions.md`

@@ -61,30 +61,35 @@ If errors arise:
 - For type/build errors: Check for broken import paths or missing exported interfaces.
 - For test errors: Ensure mocked services match the updated method signatures.
 
-### Step 5: Clean Dead Code, Commit & Finalize
+### Step 5: Clean Dead Code, Local Commit & Finalize
 - Delete obsolete directories (e.g., empty `data-access/`, retired monolith folders).
 - Verify zero lingering unused files or dangling imports.
-- Confirm final pass on `npm run verify`.
-- Stage refactored files and commit locally following `git-commit` skill (`git commit -m "refactor(<scope>): <description>"`). Never push to remote.
-- Report commit hash and summary of cleanups to the user.
+- Confirm final pass on `pnpm run verify`.
+- Validate the Conventional Commit message and commit locally (never push to remote):
+  ```bash
+  node scripts/check-commit-msg.mjs --msg "refactor(<scope>): <description>"
+  git add <refactored-files>
+  git commit -m "refactor(<scope>): <description>"
+  ```
+- Report commit hash (`git rev-parse --short HEAD`) and summary of cleanups to the user.
 
 ---
 
 ## 3. Safe Refactoring Checklist
 
-- [ ] Baseline verified clean with `npm run verify` before starting.
+- [ ] Baseline verified clean with `pnpm run verify` before starting.
 - [ ] No direct component-to-service or component-to-store imports left behind.
 - [ ] No `any` introduced during refactoring.
 - [ ] Relative imports used consistently (`../../`).
 - [ ] Unit tests updated with appropriate mock providers.
-- [ ] `npm run check:arch` passes with 0 violations.
-- [ ] `npm run build` succeeds without errors.
-- [ ] `npm run test:ci` passes with 100% success.
+- [ ] `pnpm run check:arch` passes with 0 violations.
+- [ ] `pnpm run build` succeeds without errors.
+- [ ] `pnpm run test:ci` passes with 100% success.
 
 ---
 
 ## 4. References
 
 - [refactoring-patterns.md](references/refactoring-patterns.md): Concrete refactoring patterns (deconstructing monoliths, decoupling components, replacing data-access, hardening test mocks).
-- Architecture standard: `.github/skills/project-architecture/references/architecture.md`.
-- Validation rules: `.github/skills/code-validation/references/validation-rules.md`.
+- Architecture standard: `.agents/skills/project-architecture/references/architecture.md`.
+- Validation rules: `.agents/skills/code-validation/references/validation-rules.md`.
