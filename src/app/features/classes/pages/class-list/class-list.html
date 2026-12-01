@@ -71,15 +71,15 @@
         <table class="data-table">
           <thead>
             <tr>
-              <th>Mã lớp</th>
               <th>
-                <button type="button" class="sort-button" (click)="toggleNameSort()">
-                  Tên lớp
+                <button type="button" class="sort-button" (click)="toggleCodeSort()">
+                  Mã lớp
                   {{
-                    facade.sortBy() === 'name' ? (facade.sortDirection() === 'asc' ? '↑' : '↓') : ''
+                    facade.sortBy() === 'code' ? (facade.sortDirection() === 'asc' ? '↑' : '↓') : ''
                   }}
                 </button>
               </th>
+              <th>Tên lớp</th>
               <th>Khoa / Ngành</th>
               <th>Niên khóa</th>
               <th class="col-actions actions-header">Thao tác</th>

@@ -1,21 +1,7 @@
 import { computed, inject } from '@angular/core';
-import {
-  patchState,
-  signalStore,
-  withComputed,
-  withMethods,
-  withState
-} from '@ngrx/signals';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import {
-  EMPTY,
-  catchError,
-  exhaustMap,
-  finalize,
-  pipe,
-  switchMap,
-  tap
-} from 'rxjs';
+import { EMPTY, catchError, exhaustMap, finalize, pipe, switchMap, tap } from 'rxjs';
 
 import { ClassService } from '../services/class.service';
 import { ClassModel } from '../models/class.model';
@@ -46,10 +32,10 @@ const initialState: ClassState = {
   errorMessage: '',
   successMessage: '',
   searchTerm: '',
-  sortBy: 'name',
+  sortBy: 'code',
   sortDirection: 'asc',
   page: 1,
-  pageSize: 5
+  pageSize: 5,
 };
 
 export const ClassStore = signalStore(
@@ -57,14 +43,7 @@ export const ClassStore = signalStore(
 
   withState(initialState),
 
-  withComputed(({
-    classes,
-    searchTerm,
-    sortBy,
-    sortDirection,
-    page,
-    pageSize
-  }) => {
+  withComputed(({ classes, searchTerm, sortBy, sortDirection, page, pageSize }) => {
     const filteredClasses = computed(() => {
       const keyword = normalizeVietnamese(searchTerm());
 
@@ -79,19 +58,20 @@ export const ClassStore = signalStore(
             classItem.id,
             classItem.name,
             classItem.department,
-            classItem.academicYear
+            classItem.academicYear,
           ].some((value) => normalizeVietnamese(value ?? '').includes(keyword));
         })
         .sort((first, second) => {
           const field = sortBy();
-          const firstValue = field === 'id' ? first.code ?? first.id : first[field] ?? '';
-          const secondValue = field === 'id' ? second.code ?? second.id : second[field] ?? '';
+          const firstValue =
+            field === 'id' || field === 'code' ? first.code || first.id : (first[field] ?? '');
+          const secondValue =
+            field === 'id' || field === 'code' ? second.code || second.id : (second[field] ?? '');
 
-          const comparison = String(firstValue).localeCompare(
-            String(secondValue),
-            'vi',
-            { sensitivity: 'base', numeric: true }
-          );
+          const comparison = String(firstValue).localeCompare(String(secondValue), 'vi', {
+            sensitivity: 'base',
+            numeric: true,
+          });
 
           return sortDirection() === 'asc' ? comparison : -comparison;
         });
@@ -117,7 +97,7 @@ export const ClassStore = signalStore(
       filteredClassCount: computed(() => filteredClasses().length),
       totalPages,
       currentPage,
-      pageClasses
+      pageClasses,
     };
   }),
 
@@ -125,23 +105,23 @@ export const ClassStore = signalStore(
     function load(): void {
       patchState(store, {
         loading: true,
-        errorMessage: ''
+        errorMessage: '',
       });
 
       classService.getAll().subscribe({
         next: (classes) => {
           patchState(store, {
             classes,
-            loading: false
+            loading: false,
           });
         },
         error: (error) => {
           console.error('Lỗi tải danh sách lớp:', error);
           patchState(store, {
             loading: false,
-            errorMessage: 'Không thể tải danh sách lớp.'
+            errorMessage: 'Không thể tải danh sách lớp.',
           });
-        }
+        },
       });
     }
 
@@ -164,7 +144,7 @@ export const ClassStore = signalStore(
 
       setPage(page: number): void {
         patchState(store, {
-          page: Math.min(Math.max(1, Math.floor(page)), store.totalPages())
+          page: Math.min(Math.max(1, Math.floor(page)), store.totalPages()),
         });
       },
 
@@ -178,7 +158,7 @@ export const ClassStore = signalStore(
       clearMessages(): void {
         patchState(store, {
           errorMessage: '',
-          successMessage: ''
+          successMessage: '',
         });
       },
 
@@ -188,28 +168,32 @@ export const ClassStore = signalStore(
             patchState(store, {
               loading: true,
               errorMessage: '',
-              successMessage: ''
+              successMessage: '',
             });
           }),
 
           exhaustMap(({ classItem, mode }) => {
             const classCode = (classItem.code ?? classItem.id).trim().toLocaleLowerCase();
-            const duplicateCode = store.classes().some((item) =>
-              (item.code ?? item.id).trim().toLocaleLowerCase() === classCode
-              && (mode === 'add' || item.id !== classItem.id)
-            );
+            const duplicateCode = store
+              .classes()
+              .some(
+                (item) =>
+                  (item.code ?? item.id).trim().toLocaleLowerCase() === classCode &&
+                  (mode === 'add' || item.id !== classItem.id),
+              );
 
             if (duplicateCode) {
               patchState(store, {
                 errorMessage: `Mã lớp "${classItem.code ?? classItem.id}" đã tồn tại.`,
-                loading: false
+                loading: false,
               });
               return EMPTY;
             }
 
-            const request$ = mode === 'add'
-              ? classService.create(classItem)
-              : classService.update(classItem.id, classItem);
+            const request$ =
+              mode === 'add'
+                ? classService.create(classItem)
+                : classService.update(classItem.id, classItem);
 
             return request$.pipe(
               switchMap(() => classService.getAll()),
@@ -217,27 +201,25 @@ export const ClassStore = signalStore(
               tap((classes) => {
                 patchState(store, {
                   classes,
-                  successMessage: mode === 'add'
-                    ? 'Thêm lớp thành công.'
-                    : 'Cập nhật lớp thành công.'
+                  successMessage:
+                    mode === 'add' ? 'Thêm lớp thành công.' : 'Cập nhật lớp thành công.',
                 });
               }),
 
               catchError((error) => {
                 console.error('Lỗi lưu lớp:', error);
                 patchState(store, {
-                  errorMessage:
-                    'Không thể lưu lớp. Hãy kiểm tra dữ liệu và thử lại.'
+                  errorMessage: 'Không thể lưu lớp. Hãy kiểm tra dữ liệu và thử lại.',
                 });
                 return EMPTY;
               }),
 
               finalize(() => {
                 patchState(store, { loading: false });
-              })
+              }),
             );
-          })
-        )
+          }),
+        ),
       ),
 
       deleteClass: rxMethod<string>(
@@ -246,7 +228,7 @@ export const ClassStore = signalStore(
             patchState(store, {
               loading: true,
               errorMessage: '',
-              successMessage: ''
+              successMessage: '',
             });
           }),
 
@@ -257,26 +239,25 @@ export const ClassStore = signalStore(
               tap((classes) => {
                 patchState(store, {
                   classes,
-                  successMessage: 'Xóa lớp thành công.'
+                  successMessage: 'Xóa lớp thành công.',
                 });
               }),
 
               catchError((error) => {
                 console.error('Lỗi xóa lớp:', error);
                 patchState(store, {
-                  errorMessage:
-                    'Không thể xóa lớp. Vui lòng thử lại.'
+                  errorMessage: 'Không thể xóa lớp. Vui lòng thử lại.',
                 });
                 return EMPTY;
               }),
 
               finalize(() => {
                 patchState(store, { loading: false });
-              })
-            )
-          )
-        )
-      )
+              }),
+            ),
+          ),
+        ),
+      ),
     };
-  })
+  }),
 );

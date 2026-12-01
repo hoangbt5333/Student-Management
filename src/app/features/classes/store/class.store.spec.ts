@@ -1,9 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
 import { ClassStore } from './class.store';
@@ -18,16 +15,12 @@ describe('ClassStore', () => {
     code: `CLS00${index + 1}`,
     name: `Lớp ${index + 1}`,
     department: 'Công nghệ thông tin',
-    academicYear: '2025-2026'
+    academicYear: '2025-2026',
   }));
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        ClassStore
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting(), ClassStore],
     });
 
     store = TestBed.inject(ClassStore);
@@ -140,5 +133,31 @@ describe('ClassStore', () => {
     expect(store.totalPages()).toBe(1);
     expect(store.currentPage()).toBe(1);
     expect(store.pageClasses()).toHaveLength(3);
+  });
+
+  it('should sort classes by code ascending by default and toggle direction', () => {
+    const unsortedClasses: ClassModel[] = [
+      { id: '1', code: 'CLS010', name: 'Lớp B', department: 'CNTT', academicYear: '2025-2026' },
+      { id: '2', code: 'CLS002', name: 'Lớp C', department: 'CNTT', academicYear: '2025-2026' },
+      { id: 'CLS001', name: 'Lớp A', department: 'CNTT', academicYear: '2025-2026' },
+    ];
+
+    store.loadClasses();
+    httpMock.expectOne('/classes').flush(unsortedClasses);
+
+    expect(store.sortBy()).toBe('code');
+    expect(store.sortDirection()).toBe('asc');
+    expect(store.filteredClasses().map((c) => c.code ?? c.id)).toEqual([
+      'CLS001',
+      'CLS002',
+      'CLS010',
+    ]);
+
+    store.setSortDirection('desc');
+    expect(store.filteredClasses().map((c) => c.code ?? c.id)).toEqual([
+      'CLS010',
+      'CLS002',
+      'CLS001',
+    ]);
   });
 });

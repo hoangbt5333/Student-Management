@@ -1,4 +1,13 @@
-import { Component, inject, OnInit, effect, signal, ViewChild, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnInit,
+  effect,
+  signal,
+  ViewChild,
+  HostListener,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -11,10 +20,20 @@ import { PaginationComponent } from '../../../../shared/components/pagination/pa
 import { TooltipDirective } from '../../../../shared/directives/tooltip/tooltip.directive';
 import { StudentFacade } from '../../../students/facades/student.facade';
 import { AuthFacade } from '../../../../core/auth/facades/auth.facade';
-import { confirmDiscardChanges, HasPendingChanges } from '../../../../core/guards/pending-changes.guard';
+import {
+  confirmDiscardChanges,
+  HasPendingChanges,
+} from '../../../../core/guards/pending-changes.guard';
 
 @Component({
-  imports: [ClassForm, RouterLink, ModalComponent, PaginationComponent, ReactiveFormsModule, TooltipDirective],
+  imports: [
+    ClassForm,
+    RouterLink,
+    ModalComponent,
+    PaginationComponent,
+    ReactiveFormsModule,
+    TooltipDirective,
+  ],
   selector: 'app-class-list',
   styleUrl: './class-list.css',
   templateUrl: './class-list.html',
@@ -63,11 +82,7 @@ export class ClassList implements OnInit, HasPendingChanges {
     }
 
     this.searchControl.valueChanges
-      .pipe(
-        debounceTime(300),
-        distinctUntilChanged(),
-        takeUntilDestroyed()
-      )
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((term) => {
         this.facade.setSearchTerm(term);
       });
@@ -111,10 +126,7 @@ export class ClassList implements OnInit, HasPendingChanges {
     this.editingClass.set(null);
   }
 
-  onSave(event: {
-    classItem: ClassModel;
-    mode: 'add' | 'update';
-  }): void {
+  onSave(event: { classItem: ClassModel; mode: 'add' | 'update' }): void {
     this.waitingForSave = true;
     this.facade.saveClass(event.classItem, event.mode);
   }
@@ -122,20 +134,16 @@ export class ClassList implements OnInit, HasPendingChanges {
   onDelete(classItem: ClassModel): void {
     const students = this.studentFacade.students();
 
-    const hasStudents = students.some(student =>
-      student.classId
-        ? student.classId === classItem.id
-        : student.className === classItem.name
+    const hasStudents = students.some((student) =>
+      student.classId ? student.classId === classItem.id : student.className === classItem.name,
     );
 
     if (hasStudents) {
       alert(`Không thể xóa lớp "${classItem.name}" vì vẫn còn sinh viên thuộc lớp này.`);
       return;
     }
-    
-    const confirmed = window.confirm(
-      `Bạn có chắc muốn xóa lớp "${classItem.name}" không?`
-    );
+
+    const confirmed = window.confirm(`Bạn có chắc muốn xóa lớp "${classItem.name}" không?`);
 
     if (confirmed) {
       this.facade.deleteClass(classItem.id);
@@ -147,13 +155,11 @@ export class ClassList implements OnInit, HasPendingChanges {
     this.searchControl.setValue(input.value);
   }
 
-  toggleNameSort(): void {
-    if (this.facade.sortBy() === 'name') {
-      this.facade.setSortDirection(
-        this.facade.sortDirection() === 'asc' ? 'desc' : 'asc'
-      );
+  toggleCodeSort(): void {
+    if (this.facade.sortBy() === 'code') {
+      this.facade.setSortDirection(this.facade.sortDirection() === 'asc' ? 'desc' : 'asc');
     } else {
-      this.facade.setSortBy('name');
+      this.facade.setSortBy('code');
       this.facade.setSortDirection('asc');
     }
   }

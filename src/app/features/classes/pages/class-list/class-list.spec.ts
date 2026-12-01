@@ -259,4 +259,27 @@ describe('ClassList', () => {
     expect(modalError.nativeElement.textContent).toContain('Mã lớp "CLS001" đã tồn tại.');
     expect(fixture.debugElement.queryAll(By.css('.error-banner')).length).toBe(1);
   });
+
+  it('should sort by class code when clicking Mã lớp header and not have sort button on Tên lớp', () => {
+    const sortButtons = fixture.debugElement.queryAll(By.css('th .sort-button'));
+    expect(sortButtons.length).toBe(1);
+    expect(sortButtons[0].nativeElement.textContent).toContain('Mã lớp');
+    expect(sortButtons[0].nativeElement.textContent).toContain('↑');
+
+    const headers = fixture.debugElement.queryAll(By.css('thead th'));
+    const nameHeader = headers.find((h) => h.nativeElement.textContent.includes('Tên lớp'));
+    expect(nameHeader).toBeTruthy();
+    expect(nameHeader?.query(By.css('.sort-button'))).toBeNull();
+
+    sortButtons[0].nativeElement.click();
+    fixture.detectChanges();
+    expect(component.facade.sortBy()).toBe('code');
+    expect(component.facade.sortDirection()).toBe('desc');
+    expect(sortButtons[0].nativeElement.textContent).toContain('↓');
+
+    sortButtons[0].nativeElement.click();
+    fixture.detectChanges();
+    expect(component.facade.sortDirection()).toBe('asc');
+    expect(sortButtons[0].nativeElement.textContent).toContain('↑');
+  });
 });
