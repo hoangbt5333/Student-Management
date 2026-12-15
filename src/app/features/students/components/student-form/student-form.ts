@@ -91,6 +91,7 @@ export class StudentForm {
       name: student.name,
       email: student.email,
       phone: student.phone,
+      dateOfBirth: this.student()?.dateOfBirth ?? '',
       classId: student.classId,
       className: selectedClass?.name,
       faculty: student.faculty

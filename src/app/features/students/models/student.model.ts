@@ -6,6 +6,7 @@ export interface Student {
   phone: string;
   classId?: string;
   className?: string;
+  dateOfBirth?: string;
   faculty?: string;
   status?: 'active' | 'inactive';
 }

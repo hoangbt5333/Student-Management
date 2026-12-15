@@ -21,6 +21,20 @@ import { StudentService } from '../services/student.service';
 import type { Student } from '../models/student.model';
 import { ClassStore } from '../../classes/store/class.store';
 import { normalizeVietnamese } from '../../../shared/utils/vietnamese.util';
+import { HttpErrorResponse } from '@angular/common/http';
+
+function getApiErrorMessage(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) {
+    return null;
+  }
+
+  const body: unknown = error.error;
+  if (typeof body !== 'object' || body === null || !('message' in body)) {
+    return null;
+  }
+
+  return typeof body.message === 'string' ? body.message : null;
+}
 
 type StudentState = {
   students: Student[];
@@ -365,7 +379,8 @@ export const StudentStore = signalStore(
 
                 patchState(store, {
                   errorMessage:
-                    'Không thể hoàn tất thao tác. Vui lòng kiểm tra và thử lại.'
+                    getApiErrorMessage(error)
+                    ?? 'Không thể hoàn tất thao tác. Vui lòng kiểm tra và thử lại.'
                 });
 
                 return EMPTY;
