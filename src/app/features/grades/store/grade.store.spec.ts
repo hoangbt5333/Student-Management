@@ -6,8 +6,11 @@ import {
 } from '@angular/common/http/testing';
 import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
+import { environment } from '../../../../environments/environment';
 import { GradeStore } from './grade.store';
 import type { Grade } from '../models/grade.model';
+
+const gradeApiUrl = environment.gradeApiUrl;
 
 describe('GradeStore', () => {
   let store: InstanceType<typeof GradeStore>;
@@ -50,7 +53,7 @@ describe('GradeStore', () => {
 
   it('should paginate grades with default size 5', () => {
     store.loadGrades();
-    const req = httpMock.expectOne('/grades');
+    const req = httpMock.expectOne(gradeApiUrl);
     req.flush(mockGrades);
 
     expect(store.grades()).toHaveLength(12);
@@ -72,7 +75,7 @@ describe('GradeStore', () => {
 
   it('should clamp out-of-range page requests', () => {
     store.loadGrades();
-    httpMock.expectOne('/grades').flush(mockGrades);
+    httpMock.expectOne(gradeApiUrl).flush(mockGrades);
 
     store.setPage(99);
     expect(store.currentPage()).toBe(3);
@@ -83,7 +86,7 @@ describe('GradeStore', () => {
 
   it('should update page size and clamp invalid page size requests', () => {
     store.loadGrades();
-    httpMock.expectOne('/grades').flush(mockGrades);
+    httpMock.expectOne(gradeApiUrl).flush(mockGrades);
 
     store.setPageSize(10);
     expect(store.pageSize()).toBe(10);
@@ -96,7 +99,7 @@ describe('GradeStore', () => {
 
   it('should filter by student and reset to page 1', () => {
     store.loadGrades();
-    httpMock.expectOne('/grades').flush(mockGrades);
+    httpMock.expectOne(gradeApiUrl).flush(mockGrades);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -109,7 +112,7 @@ describe('GradeStore', () => {
 
   it('should filter by subject and reset to page 1', () => {
     store.loadGrades();
-    httpMock.expectOne('/grades').flush(mockGrades);
+    httpMock.expectOne(gradeApiUrl).flush(mockGrades);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -127,18 +130,41 @@ describe('GradeStore', () => {
     ];
 
     store.loadGrades();
-    httpMock.expectOne('/grades').flush(grades);
+    httpMock.expectOne(gradeApiUrl).flush(grades);
 
     expect(store.averageScore()).toBe('8.50');
   });
 
   it('should handle load grades error gracefully', () => {
     store.loadGrades();
-    const req = httpMock.expectOne('/grades');
+    const req = httpMock.expectOne(gradeApiUrl);
     req.flush('Error', { status: 500, statusText: 'Server Error' });
 
     expect(store.loading()).toBe(false);
-    expect(store.errorMessage()).toBe('Không thể tải bảng điểm. Hãy kiểm tra Mock API.');
+    expect(store.errorMessage()).toBe('Không thể tải bảng điểm. Hãy kiểm tra API.');
     expect(store.grades()).toEqual([]);
+  });
+
+  it('should show the API message when saving a grade fails', () => {
+    store.saveGrade({
+      grade: {
+        studentId: '42',
+        subjectId: 'MH001',
+        score: 8.5
+      },
+      mode: 'add'
+    });
+
+    const request = httpMock.expectOne(gradeApiUrl);
+    expect(request.request.method).toBe('POST');
+    request.flush(
+      { message: 'Sinh viên đã có điểm cho môn học này. Hãy sửa điểm hiện tại.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+
+    expect(store.errorMessage()).toBe(
+      'Sinh viên đã có điểm cho môn học này. Hãy sửa điểm hiện tại.'
+    );
+    expect(store.loading()).toBe(false);
   });
 });
