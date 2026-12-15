@@ -6,8 +6,11 @@ import {
 } from '@angular/common/http/testing';
 import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
+import { environment } from '../../../../environments/environment';
 import { SubjectStore } from './subject.store';
 import type { Subject } from '../models/subject.model';
+
+const subjectApiUrl = environment.subjectApiUrl;
 
 describe('SubjectStore', () => {
   let store: InstanceType<typeof SubjectStore>;
@@ -57,7 +60,7 @@ describe('SubjectStore', () => {
   it('should load subjects successfully', () => {
     store.loadSubjects();
 
-    const req = httpMock.expectOne('/subjects');
+    const req = httpMock.expectOne(subjectApiUrl);
     expect(req.request.method).toBe('GET');
     req.flush(mockSubjects);
 
@@ -69,7 +72,7 @@ describe('SubjectStore', () => {
 
   it('should search subjects with Vietnamese diacritic insensitivity', () => {
     store.loadSubjects();
-    const req = httpMock.expectOne('/subjects');
+    const req = httpMock.expectOne(subjectApiUrl);
     req.flush(mockSubjects);
 
     // 1. Search unaccented "toan" -> matches "Toán cao cấp"
@@ -123,7 +126,7 @@ describe('SubjectStore', () => {
     }));
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects);
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects);
 
     expect(store.subjectCount()).toBe(7);
     expect(store.filteredSubjectCount()).toBe(7);
@@ -143,7 +146,7 @@ describe('SubjectStore', () => {
     }));
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects);
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -169,7 +172,7 @@ describe('SubjectStore', () => {
     }));
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects);
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -188,7 +191,7 @@ describe('SubjectStore', () => {
     }));
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects);
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -219,16 +222,39 @@ describe('SubjectStore', () => {
     }));
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects);
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
 
     store.loadSubjects();
-    httpMock.expectOne('/subjects').flush(sevenSubjects.slice(0, 3));
+    httpMock.expectOne(subjectApiUrl).flush(sevenSubjects.slice(0, 3));
 
     expect(store.totalPages()).toBe(1);
     expect(store.currentPage()).toBe(1);
     expect(store.pageSubjects()).toHaveLength(3);
+  });
+
+  it('should show the API message when saving a subject fails', () => {
+    store.saveSubject({
+      subject: {
+        id: 'MH013',
+        code: 'MH013',
+        name: 'Phát triển ứng dụng',
+        credits: 3,
+        teacherId: 'GV999'
+      },
+      mode: 'add'
+    });
+
+    const request = httpMock.expectOne(subjectApiUrl);
+    expect(request.request.method).toBe('POST');
+    request.flush(
+      { message: 'Không tìm thấy mã giảng viên được phân công.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+
+    expect(store.errorMessage()).toBe('Không tìm thấy mã giảng viên được phân công.');
+    expect(store.loading()).toBe(false);
   });
 });
