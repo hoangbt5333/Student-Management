@@ -8,4 +8,4 @@ export interface ClassModel {
 
 export type CreateClassDto = ClassModel;
 
-export type UpdateClassDto = Partial<Omit<CreateClassDto, 'id'>>;
+export type UpdateClassDto = Omit<CreateClassDto, 'id'>;

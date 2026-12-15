@@ -6,6 +6,8 @@ import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 import { ClassStore } from './class.store';
 import type { ClassModel } from '../models/class.model';
 
+const classApiUrl = 'http://localhost:8080/api/classes';
+
 describe('ClassStore', () => {
   let store: InstanceType<typeof ClassStore>;
   let httpMock: HttpTestingController;
@@ -41,7 +43,7 @@ describe('ClassStore', () => {
 
   it('should paginate classes into pages of default size (5)', () => {
     store.loadClasses();
-    const req = httpMock.expectOne('/classes');
+    const req = httpMock.expectOne(classApiUrl);
     req.flush(mockClasses);
 
     expect(store.classes()).toHaveLength(7);
@@ -55,7 +57,7 @@ describe('ClassStore', () => {
 
   it('should navigate between pages and clamp page index', () => {
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(mockClasses);
+    httpMock.expectOne(classApiUrl).flush(mockClasses);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -74,7 +76,7 @@ describe('ClassStore', () => {
 
   it('should reset page to 1 when changing search term, sort field, or sort direction', () => {
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(mockClasses);
+    httpMock.expectOne(classApiUrl).flush(mockClasses);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -97,7 +99,7 @@ describe('ClassStore', () => {
 
   it('should update page size and recalculate total pages', () => {
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(mockClasses);
+    httpMock.expectOne(classApiUrl).flush(mockClasses);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
@@ -119,16 +121,28 @@ describe('ClassStore', () => {
     expect(() => store.setPageSize(-5)).toThrow(RangeError);
   });
 
+  it('should display the message returned by the classes API', () => {
+    store.saveClass({ classItem: mockClasses[0], mode: 'add' });
+
+    httpMock.expectOne(classApiUrl).flush(
+      { message: 'Mã lớp đã tồn tại.' },
+      { status: 409, statusText: 'Conflict' },
+    );
+
+    expect(store.errorMessage()).toBe('Mã lớp đã tồn tại.');
+    expect(store.loading()).toBe(false);
+  });
+
   it('should clamp currentPage when loaded classes shrink', () => {
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(mockClasses);
+    httpMock.expectOne(classApiUrl).flush(mockClasses);
 
     store.setPage(2);
     expect(store.currentPage()).toBe(2);
 
     // Reload with only 3 classes
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(mockClasses.slice(0, 3));
+    httpMock.expectOne(classApiUrl).flush(mockClasses.slice(0, 3));
 
     expect(store.totalPages()).toBe(1);
     expect(store.currentPage()).toBe(1);
@@ -143,7 +157,7 @@ describe('ClassStore', () => {
     ];
 
     store.loadClasses();
-    httpMock.expectOne('/classes').flush(unsortedClasses);
+    httpMock.expectOne(classApiUrl).flush(unsortedClasses);
 
     expect(store.sortBy()).toBe('code');
     expect(store.sortDirection()).toBe('asc');
