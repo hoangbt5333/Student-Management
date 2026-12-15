@@ -6,8 +6,11 @@ import {
 } from '@angular/common/http/testing';
 import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
+import { environment } from '../../../../environments/environment';
 import { TeacherStore } from './teacher.store';
 import type { Teacher } from '../models/teacher.model';
+
+const teacherApiUrl = environment.teacherApiUrl;
 
 describe('TeacherStore', () => {
   let store: InstanceType<typeof TeacherStore>;
@@ -50,7 +53,7 @@ describe('TeacherStore', () => {
   it('should load teachers successfully', () => {
     store.loadTeachers();
 
-    const req = httpMock.expectOne('/teachers');
+    const req = httpMock.expectOne(teacherApiUrl);
     expect(req.request.method).toBe('GET');
     req.flush(mockTeachers);
 
@@ -70,7 +73,7 @@ describe('TeacherStore', () => {
     }));
 
     store.loadTeachers();
-    httpMock.expectOne('/teachers').flush(teachers);
+    httpMock.expectOne(teacherApiUrl).flush(teachers);
 
     expect(store.pageTeachers()).toHaveLength(5);
     expect(store.totalPages()).toBe(3);
@@ -91,7 +94,7 @@ describe('TeacherStore', () => {
 
   it('should update page size and clamp invalid page requests', () => {
     store.loadTeachers();
-    httpMock.expectOne('/teachers').flush(mockTeachers);
+    httpMock.expectOne(teacherApiUrl).flush(mockTeachers);
 
     store.setPage(20);
     expect(store.currentPage()).toBe(1);
@@ -105,7 +108,7 @@ describe('TeacherStore', () => {
 
   it('should filter teachers with Vietnamese diacritic insensitivity', () => {
     store.loadTeachers();
-    const req = httpMock.expectOne('/teachers');
+    const req = httpMock.expectOne(teacherApiUrl);
     req.flush(mockTeachers);
 
     // 1. Search unaccented "dat" -> matches "Nguyễn Văn Đạt" (tests both accent and đ/Đ)
@@ -136,5 +139,28 @@ describe('TeacherStore', () => {
     // 6. Reset search
     store.setSearchTerm('');
     expect(store.filteredTeachers()).toHaveLength(2);
+  });
+
+  it('should show the API message when saving a teacher fails', () => {
+    store.saveTeacher({
+      teacher: {
+        id: 'GV003',
+        code: 'GV003',
+        name: 'Lê Quốc Bảo',
+        email: 'quocbao@university.edu.vn',
+        department: 'Kỹ thuật phần mềm'
+      },
+      mode: 'add'
+    });
+
+    const request = httpMock.expectOne(teacherApiUrl);
+    expect(request.request.method).toBe('POST');
+    request.flush(
+      { message: 'Email đã được sử dụng.' },
+      { status: 409, statusText: 'Conflict' }
+    );
+
+    expect(store.errorMessage()).toBe('Email đã được sử dụng.');
+    expect(store.loading()).toBe(false);
   });
 });

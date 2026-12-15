@@ -1,4 +1,5 @@
 import { computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   patchState,
   signalStore,
@@ -45,6 +46,20 @@ const initialState: TeacherState = {
   page: 1,
   pageSize: 5
 };
+
+function getApiErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpErrorResponse) {
+    const body: unknown = error.error;
+    if (body && typeof body === 'object' && 'message' in body) {
+      const message = body.message;
+      if (typeof message === 'string') {
+        return message;
+      }
+    }
+  }
+
+  return fallback;
+}
 
 export const TeacherStore = signalStore(
   { providedIn: 'root' },
@@ -181,7 +196,10 @@ export const TeacherStore = signalStore(
               catchError((error) => {
                 console.error('Lỗi lưu giảng viên:', error);
                 patchState(store, {
-                  errorMessage: 'Không thể lưu giảng viên. Vui lòng thử lại.'
+                  errorMessage: getApiErrorMessage(
+                    error,
+                    'Không thể lưu giảng viên. Vui lòng thử lại.'
+                  )
                 });
                 return EMPTY;
               }),
@@ -218,7 +236,7 @@ export const TeacherStore = signalStore(
               catchError((error) => {
                 console.error('Lỗi xóa giảng viên:', error);
                 patchState(store, {
-                  errorMessage: 'Không thể xóa giảng viên.'
+                  errorMessage: getApiErrorMessage(error, 'Không thể xóa giảng viên.')
                 });
                 return EMPTY;
               }),
