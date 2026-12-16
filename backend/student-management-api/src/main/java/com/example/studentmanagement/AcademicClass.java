@@ -71,5 +71,4 @@ public class AcademicClass {
     public void setAcademicYear(String academicYear) {
         this.academicYear = academicYear;
     }
-    
 }
