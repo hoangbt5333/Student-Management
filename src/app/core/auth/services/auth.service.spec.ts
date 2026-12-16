@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
+import { environment } from '../../../../environments/environment';
 import { AuthService } from './auth.service';
 
 describe('AuthService', () => {
@@ -28,7 +29,7 @@ describe('AuthService', () => {
     httpMock.verify();
   });
 
-  it('authenticates a user from the users collection and maps teacherId', () => {
+  it('posts credentials to the Spring login endpoint', () => {
     let result: unknown;
     service.login({
       username: 'gv001',
@@ -37,19 +38,21 @@ describe('AuthService', () => {
       result = user;
     });
 
-    const request = httpMock.expectOne('/users');
-    expect(request.request.method).toBe('GET');
-    request.flush([
-      {
+    const request = httpMock.expectOne(`${environment.authApiUrl}/login`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      username: 'gv001',
+      password: 'Gv123456!'
+    });
+    request.flush({
         id: 'USR002',
         username: 'gv001',
-        password: 'Gv123456!',
         displayName: 'Nguyễn Văn Giảng',
+        email: undefined,
         role: 'teacher',
         status: 'active',
         teacherId: 'GV001'
-      }
-    ]);
+      });
 
     expect(result).toEqual({
       id: 'USR002',
@@ -62,69 +65,24 @@ describe('AuthService', () => {
     });
   });
 
-  it('throws an error when an account is locked', () => {
-    let errorResult: Error | undefined;
-    let nextCalled = false;
+  it('passes an unauthorized response through to the store', () => {
+    let errorResult: unknown;
 
     service.login({
-      username: 'locked_user',
-      password: 'Pass123456!'
+      username: 'admin',
+      password: 'wrong-password'
     }).subscribe({
-      next: () => {
-        nextCalled = true;
-      },
-      error: (err) => {
-        errorResult = err;
+      error: (error) => {
+        errorResult = error;
       }
     });
 
-    const request = httpMock.expectOne('/users');
-    request.flush([
-      {
-        id: 'USR999',
-        username: 'locked_user',
-        password: 'Pass123456!',
-        displayName: 'Tài khoản bị khóa',
-        role: 'student',
-        status: 'locked',
-        studentId: 'SV001'
-      }
-    ]);
+    const request = httpMock.expectOne(`${environment.authApiUrl}/login`);
+    request.flush(
+      { message: 'Tên đăng nhập hoặc mật khẩu không chính xác.' },
+      { status: 401, statusText: 'Unauthorized' }
+    );
 
-    expect(nextCalled).toBe(false);
-    expect(errorResult?.message).toContain('Tài khoản đã bị khóa');
-  });
-
-  it('throws an error when an account is inactive', () => {
-    let errorResult: Error | undefined;
-    let nextCalled = false;
-
-    service.login({
-      username: 'inactive_user',
-      password: 'Pass123456!'
-    }).subscribe({
-      next: () => {
-        nextCalled = true;
-      },
-      error: (err) => {
-        errorResult = err;
-      }
-    });
-
-    const request = httpMock.expectOne('/users');
-    request.flush([
-      {
-        id: 'USR998',
-        username: 'inactive_user',
-        password: 'Pass123456!',
-        displayName: 'Tài khoản vô hiệu',
-        role: 'teacher',
-        status: 'inactive',
-        teacherId: 'GV001'
-      }
-    ]);
-
-    expect(nextCalled).toBe(false);
-    expect(errorResult?.message).toContain('Tài khoản đã bị vô hiệu hóa');
+    expect(errorResult).toBeDefined();
   });
 });

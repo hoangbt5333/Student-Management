@@ -6,4 +6,5 @@ export const environment = {
   teacherApiUrl: 'http://localhost:8080/api/teachers',
   subjectApiUrl: 'http://localhost:8080/api/subjects',
   gradeApiUrl: 'http://localhost:8080/api/grades',
+  authApiUrl: 'http://localhost:8080/api/auth',
 };

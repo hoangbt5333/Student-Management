@@ -1,4 +1,5 @@
 import { computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import {
   patchState,
   signalStore,
@@ -96,10 +97,18 @@ export const AuthStore = signalStore(
           },
 
           error: (error: unknown) => {
-            const message =
-              error instanceof Error
-                ? error.message
-                : 'Đăng nhập thất bại. Vui lòng thử lại.';
+            let message = 'Đăng nhập thất bại. Vui lòng thử lại.';
+            if (error instanceof HttpErrorResponse) {
+              const body: unknown = error.error;
+              if (body && typeof body === 'object' && 'message' in body) {
+                const apiMessage = body.message;
+                if (typeof apiMessage === 'string') {
+                  message = apiMessage;
+                }
+              }
+            } else if (error instanceof Error) {
+              message = error.message;
+            }
 
             patchState(store, {
               errorMessage: message

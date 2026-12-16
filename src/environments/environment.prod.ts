@@ -6,4 +6,5 @@ export const environment = {
   teacherApiUrl: '/teachers',
   subjectApiUrl: '/subjects',
   gradeApiUrl: '/grades',
+  authApiUrl: '/auth',
 };
