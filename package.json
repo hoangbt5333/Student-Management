@@ -7,6 +7,7 @@
     "start:api": "json-server db.json --host 0.0.0.0 --port 3001",
     "db:seed": "node scripts/seed-db.mjs",
     "build": "ng build",
+    "build:cloudflare": "ng build --configuration production,cloudflare",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false --reporters=default --reporters=json --output-file=artifacts/test-results.json",
